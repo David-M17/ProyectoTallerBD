@@ -1,0 +1,83 @@
+package dao;
+
+import config.ConnectionFactory;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import model.Alumno;
+
+/**
+ *
+ * @author David MD
+ */
+public class AlumnoDao implements CrudDao<Alumno> {
+     // SQLState de postgreSQL para "foreign_key_violation"
+     private static final String FK_VIOLATION = "23503";
+     
+     @Override
+     public Alumno insertar(Alumno a) throws DaoException{
+          String sql = "INSERT INTO alumno (nombre, correo) VALUES (?, ?)";
+          try (Connection con = ConnectionFactory.getConnection();
+               PreparedStatement ps = con.prepareStatement(sql, new String[] {"id_alumno"})) {
+               ps.setString(1, a.nombre());
+               ps.setString(2, a.correo());
+               ps.executeUpdate();
+               try (ResultSet rs = ps.getGeneratedKeys()) {
+                    rs.next();
+                    return new Alumno(rs.getInt(1),a.nombre(), a.correo());
+               }
+          } catch (SQLException e) {
+               throw new DaoException("No se pudo insertar el alumno.", e);
+          }
+     }
+     
+     @Override
+     public List<Alumno> consultar() throws DaoException {
+          String sql = "SELECT id_alumno, nombre, correo FROM alumno ORDER BY id_alumno";
+          List<Alumno> lista = new ArrayList<>();
+          try (Connection con = ConnectionFactory.getConnection();
+               PreparedStatement ps = con.prepareStatement(sql);
+               ResultSet rs = ps.executeQuery()) {
+               while (rs.next()) {
+                    lista.add(new Alumno(
+                            rs.getInt("id_alumno"),
+                            rs.getString("nombre"),
+                            rs.getString("correo")));
+               }
+               return lista;
+          } catch (SQLException e){
+               throw new DaoException("No se pudo consultar los alumnos.", e);
+          }
+     }
+     
+     @Override
+     public void modificar(Alumno a) throws DaoException {
+     
+     }
+     
+     @Override 
+     public void eliminar(Alumno a) throws DaoException {
+     
+     }
+     
+     @Override
+     public void eliminarEnCascada(Alumno a) throws DaoException {
+     }
+     
+     private int contarInscripciones(int idAlumno) throws DaoException{
+          String sql = "SELECT COUNT(*) FROM inscripcion WHERE id_alumno = ?";
+          try (Connection con = ConnectionFactory.getConnection();
+               PreparedStatement ps = con.prepareStatement(sql)) {
+               ps.setInt(1, idAlumno);
+               try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getInt(1);
+               }
+          } catch (SQLException e){
+               throw new DaoException("No se pudo contar las inscripciones.", e);
+          }
+     }
+}
