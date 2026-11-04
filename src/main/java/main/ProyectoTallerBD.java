@@ -1,16 +1,18 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
 package main;
+
+import config.ConnectionFactory;
+import java.sql.Connection;
 
 /**
  *
  * @author David MD
  */
 public class ProyectoTallerBD {
-
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        try (Connection c = ConnectionFactory.getConnection()) {
+            System.out.println("Conectado a: " + c.getMetaData().getURL());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
