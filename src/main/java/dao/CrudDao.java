@@ -5,6 +5,7 @@ import java.util.List;
 /**
  *
  * @author David MD
+ * @param <T>
  */
 public interface CrudDao<T> {
      T insertar(T entidad) throws DaoException;
