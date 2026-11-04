@@ -95,9 +95,16 @@ public class AlumnoDao implements CrudDao<Alumno> {
                con.setAutoCommit(false);
                try (PreparedStatement hijos = con.prepareStatement(sqlHijos);
                     PreparedStatement padre = con.prepareStatement(sqlPadre)) {
-                    hijos.set
+                    hijos.setInt(1, a.idAlumno());
+                    hijos.executeUpdate();
+                    padre.setInt(1, a.idAlumno());
+                    padre.executeUpdate();
+                    con.commit();
+               } catch (SQLException e) {
+                    con.rollback();
+                    throw e;
                }
-          
+               
           } catch (SQLException e) {
                throw new DaoException("No se pudo eliminar el alumno y sus inscripciones.", e);
           }
