@@ -55,7 +55,18 @@ public class AlumnoDao implements CrudDao<Alumno> {
      
      @Override
      public void modificar(Alumno a) throws DaoException {
-     
+          String sql = "UPDATE alumno SET nombre = ?, correo = ? WHERE id_alumno = ?";
+          try (Connection con = ConnectionFactory.getConnection();
+               PreparedStatement ps = con.prepareStatement(sql)){
+               ps.setString(1, a.nombre());
+               ps.setString(2, a.correo());
+               ps.setInt(3, a.idAlumno());
+               if (ps.executeUpdate() == 0) {
+                    throw new DaoException("El alumno " + a.idAlumno() + " ya no existe.");
+               }
+          } catch (SQLException e) {
+               throw new DaoException("No se pudo modificar el alumno.", e);
+          }
      }
      
      @Override 
