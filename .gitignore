@@ -1,0 +1,13 @@
+# Maven
+target/
+
+# NetBeans
+nbproject/private/
+nb-configuration.xml
+
+# Credenciales (no subir)
+db.properties
+
+# Otros
+*.class
+*.log
