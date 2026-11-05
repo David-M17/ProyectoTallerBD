@@ -71,7 +71,7 @@ public class AlumnoDao implements CrudDao<Alumno> {
      
      @Override 
      public void eliminar(Alumno a) throws DaoException {
-          String sql = "DELETE FROM alumno WHERE idAlumno = ?";
+          String sql = "DELETE FROM alumno WHERE id_alumno = ?";
           try(Connection con = ConnectionFactory.getConnection();
               PreparedStatement ps = con.prepareStatement(sql)) {
                ps.setInt(1, a.idAlumno());
@@ -83,7 +83,7 @@ public class AlumnoDao implements CrudDao<Alumno> {
                             "No se puede eliminar al alumno porque tiene inscripciones.",
                             contarInscripciones(a.idAlumno()));
                }
-               throw new DaoException("No se pudo eliminar el alumno.");
+               throw new DaoException("No se pudo eliminar el alumno.", e);
           }
      }
      
