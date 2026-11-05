@@ -1,10 +1,8 @@
 package main;
 
-import dao.AlumnoDao;
-import dao.DaoException;
-import dao.RegistrosRelacionadosException;
-import model.Alumno;
-
+import dao.*;
+import model.*;
+import java.math.BigDecimal;
 /**
  *
  * @author David MD
@@ -13,28 +11,55 @@ import model.Alumno;
 public class ProyectoTallerBD {
 
     public static void main(String[] args) {
-        AlumnoDao dao = new AlumnoDao();
+    MateriaDao materiaDao = new MateriaDao();
+    InscripcionDao inscDao = new InscripcionDao();
+    try {
+        materiaDao.consultar().forEach(m ->
+            System.out.println(m.idMateria() + " - " + m.nombre() + " - " + m.creditos()));
+        inscDao.consultar().forEach(i ->
+            System.out.println(i.idAlumno() + "/" + i.idMateria() + " = " + i.calificacion()));
+
+        inscDao.insertar(new Inscripcion(2, 2, null));
+        inscDao.modificar(new Inscripcion(2, 2, new BigDecimal("95.5")));
+        inscDao.eliminar(new Inscripcion(2, 2, null));
+        System.out.println("CRUD de inscripcion OK");
+
+        Materia m = materiaDao.insertar(new Materia(0, "Prueba", 3));
+        materiaDao.modificar(new Materia(m.idMateria(), "Prueba 2", 4));
+        materiaDao.eliminar(m);
+        System.out.println("CRUD de materia OK");
+        
+        AlumnoDao alumnoDao = new AlumnoDao();
+        Alumno t = alumnoDao.insertar(new Alumno(0, "Cascada", null));
+        inscDao.insertar(new Inscripcion(t.idAlumno(), 1, null));
         try {
-            for (Alumno a : dao.consultar()) {
-                System.out.println(a.idAlumno() + " - " + a.nombre() + " - " + a.correo());
-            }
-
-            Alumno nuevo = dao.insertar(new Alumno(0, "Prueba", null));
-            System.out.println("Insertado con id " + nuevo.idAlumno());
-
-            dao.modificar(new Alumno(nuevo.idAlumno(), "Prueba 2", "prueba@mail.com"));
-            dao.eliminar(nuevo);
-            System.out.println("Prueba eliminada sin problema");
-
-            dao.eliminar(new Alumno(1, "Ana López", null));   // tiene inscripciones
+          alumnoDao.eliminar(t);
         } catch (RegistrosRelacionadosException e) {
-            System.out.println(e.getMessage() + " (" + e.getCantidad() + " registros)");
-        } catch (DaoException e) {
-            e.printStackTrace();
-            if ( e.getCause() != null ) {
-                 System.out.println("Causa: " + e.getCause().getMessage());
-            }
-                 
+          System.out.println("Hijos encontrados: " + e.getCantidad());   // debe ser 1
         }
+        alumnoDao.eliminarEnCascada(t);
+        System.out.println("Cascada OK");
+    } catch (DaoException e) {
+        e.printStackTrace();
     }
+
+    // Casos de error esperados
+    try {
+        inscDao.insertar(new Inscripcion(1, 1, null));        // ya existe
+    } catch (DaoException e) {
+        System.out.println("Esperado: " + e.getMessage());
+    }
+    try {
+        inscDao.insertar(new Inscripcion(99, 1, null));       // alumno inexistente
+    } catch (DaoException e) {
+        System.out.println("Esperado: " + e.getMessage());
+    }
+    try {
+        materiaDao.eliminar(new Materia(1, "Bases de Datos", 5));   // tiene inscripciones
+    } catch (RegistrosRelacionadosException e) {
+        System.out.println(e.getMessage() + " (" + e.getCantidad() + " registros)");
+    } catch (DaoException e) {
+        e.printStackTrace();
+    }
+}
 }

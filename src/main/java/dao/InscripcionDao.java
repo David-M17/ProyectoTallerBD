@@ -26,7 +26,13 @@ public class InscripcionDao implements CrudDao<Inscripcion> {
                 ps.executeUpdate();
                 return i;
         } catch (SQLException e) {
-            throw new DaoException("No se pudo insertar la inscripción.", e);
+               if ("23505".equals(e.getSQLState())) {
+                    throw new DaoException("El alumno ya está inscrito en esa materia.", e);
+               }
+               if ("23503".equals(e.getSQLState())) {
+                    throw new DaoException("El alumno o la materia no existe.", e);
+               }
+               throw new DaoException("No se pudo insertar la inscripción.", e);
         }
     }
 
