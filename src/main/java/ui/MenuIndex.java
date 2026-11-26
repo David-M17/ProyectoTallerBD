@@ -359,7 +359,7 @@ public class MenuIndex extends javax.swing.JFrame {
                     try {
                         alumnoDao.eliminar(a);
                     } catch (RegistrosRelacionadosException ex) {
-                        int cascada = JOptionPane.showConfirmDialog(this, ex.getMessage() + "\n¿Deseas eliminar también sus inscripciones (cascada)?", "Registros relacionados", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                        int cascada = JOptionPane.showConfirmDialog(this, ex.getMessage() + "\nSe eliminarán " + ex.getCantidad() + " inscripción(es) relacionada(s).\nSi continúas, PERDERÁS esa información y no se podrá deshacer.\n¿Deseas continuar?", "Registros relacionados", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
                         if (cascada == JOptionPane.YES_OPTION) alumnoDao.eliminarEnCascada(a);
                     }
                 }
@@ -368,7 +368,7 @@ public class MenuIndex extends javax.swing.JFrame {
                     try {
                         materiaDao.eliminar(m);
                     } catch (RegistrosRelacionadosException ex) {
-                        int cascada = JOptionPane.showConfirmDialog(this, ex.getMessage() + "\n¿Deseas eliminar también sus inscripciones (cascada)?", "Registros relacionados", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                        int cascada = JOptionPane.showConfirmDialog(this, ex.getMessage() + "\nSe eliminarán " + ex.getCantidad() + " inscripción(es) relacionada(s).\nSi continúas, PERDERÁS esa información y no se podrá deshacer.\n¿Deseas continuar?", "Registros relacionados", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
                         if (cascada == JOptionPane.YES_OPTION) materiaDao.eliminarEnCascada(m);
                     }
                 }
