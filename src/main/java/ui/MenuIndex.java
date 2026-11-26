@@ -99,7 +99,7 @@ public class MenuIndex extends javax.swing.JFrame {
         jLabel1.setFont(new java.awt.Font("Segoe UI Black", 0, 18)); // NOI18N
         jLabel1.setText("Administración de tablas");
 
-        cmbTabla.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Alumno", "Materia", "Inscricpión" }));
+        cmbTabla.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Alumno", "Materia", "Inscripción" }));
 
         btnInsertar.setBackground(new java.awt.Color(0, 0, 102));
         btnInsertar.setForeground(new java.awt.Color(255, 255, 255));
@@ -231,8 +231,8 @@ public class MenuIndex extends javax.swing.JFrame {
                 case "Inscripción" -> {
                     List<Alumno> alumnos = alumnoDao.consultar();
                     List<Materia> materias = materiaDao.consultar();
-                    JComboBox<Alumno> cmbAlumno = new JComboBox<>(alumnos.toArray(new Alumno[0]));
-                    JComboBox<Materia> cmbMateria = new JComboBox<>(materias.toArray(new Materia[0]));
+                    JComboBox<Alumno> cmbAlumno = new JComboBox<>(alumnos.toArray(Alumno[]::new));
+                    JComboBox<Materia> cmbMateria = new JComboBox<>(materias.toArray(Materia[]::new));
                     JTextField txtCalif = new JTextField();
 
                     JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
