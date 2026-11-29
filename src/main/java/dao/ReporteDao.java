@@ -15,10 +15,12 @@ import java.util.List;
  */
 public class ReporteDao {
 
-    /** Resultado generico de un reporte: nombres de columnas y filas. */
+    // Resultado generico de un reporte: nombres de columnas y filas.
     public record Resultado(String[] columnas, List<Object[]> filas) { }
 
-    /** Reporte 1: inscripciones con nombres legibles y estado (vista vw_inscripciones_detalle). */
+    /** Reporte 1: inscripciones con nombres legibles y estado (vista vw_inscripciones_detalle).
+      * @return 
+      * @throws dao.DaoException */
     public Resultado inscripcionesDetalle() throws DaoException {
         return ejecutar("SELECT id_alumno AS \"IdAlumno\", alumno AS \"Alumno\", materia AS \"Materia\", "
                 + "creditos AS \"Créditos\", calificacion AS \"Calificación\", estado AS \"Estado\" "
@@ -26,14 +28,18 @@ public class ReporteDao {
                 "No se pudo generar el reporte de inscripciones.");
     }
 
-    /** Reporte 2: materias y promedio por alumno (funcion fn_reporte_alumnos). */
+    /** Reporte 2: materias y promedio por alumno (funcion fn_reporte_alumnos).
+      * @return
+      * @throws dao.DaoException  */
     public Resultado promedioPorAlumno() throws DaoException {
         return ejecutar("SELECT id_alumno AS \"IdAlumno\", nombre AS \"Alumno\", materias AS \"Materias\", "
                 + "promedio AS \"Promedio\" FROM fn_reporte_alumnos()",
                 "No se pudo generar el reporte de promedios.");
     }
 
-    /** Reporte 3: bitacora de auditoria llenada por el trigger, lo mas reciente primero. */
+    /** Reporte 3: bitacora de auditoria llenada por el trigger, lo mas reciente primero.
+      * @return 
+      * @throws dao.DaoException */
     public Resultado bitacora() throws DaoException {
         return ejecutar("SELECT id_bitacora AS \"Id\", tabla AS \"Tabla\", operacion AS \"Operación\", "
                 + "detalle AS \"Detalle\", fecha AS \"Fecha\", usuario AS \"Usuario\" "
@@ -63,7 +69,7 @@ public class ReporteDao {
         } catch (SQLException e) {
             // Si falta el script 02 (vista/funcion/tabla), el mensaje del servidor lo dira
             throw new DaoException(errorPorDefecto + " " + e.getMessage()
-                    + "\n¿Ya ejecutaste sql/02_extras.sql?", e);
+                    + "\nAsegurate de haber ejecutado sql/02_extras.sql", e);
         }
     }
 }
