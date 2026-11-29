@@ -30,7 +30,7 @@ public class AlumnoDao implements CrudDao<Alumno> {
                     return new Alumno(rs.getInt(1),a.nombre(), a.correo());
                }
           } catch (SQLException e) {
-               throw new DaoException("No se pudo insertar el alumno.", e);
+               throw new DaoException(ErroresSql.mensaje(e, "No se pudo insertar el alumno."), e);
           }
      }
      
@@ -65,7 +65,7 @@ public class AlumnoDao implements CrudDao<Alumno> {
                     throw new DaoException("El alumno " + a.idAlumno() + " ya no existe.");
                }
           } catch (SQLException e) {
-               throw new DaoException("No se pudo modificar el alumno.", e);
+               throw new DaoException(ErroresSql.mensaje(e, "No se pudo modificar el alumno."), e);
           }
      }
      

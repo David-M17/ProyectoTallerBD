@@ -17,22 +17,20 @@ public class InscripcionDao implements CrudDao<Inscripcion> {
 
     @Override
     public Inscripcion insertar(Inscripcion i) throws DaoException {
-        String sql = "INSERT INTO inscripcion (id_alumno, id_materia, calificacion) VALUES (?, ?, ?)";
+        // Usa el procedimiento almacenado (valida alumno, materia y duplicados)
+        String sql = "CALL sp_inscribir_alumno(?, ?, ?)";
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
                 ps.setInt(1, i.idAlumno());
                 ps.setInt(2, i.idMateria());
                 ps.setBigDecimal(3, i.calificacion());
-                ps.executeUpdate();
+                ps.execute();
                 return i;
         } catch (SQLException e) {
-               if ("23505".equals(e.getSQLState())) {
-                    throw new DaoException("El alumno ya está inscrito en esa materia.", e);
-               }
                if ("23503".equals(e.getSQLState())) {
                     throw new DaoException("El alumno o la materia no existe.", e);
                }
-               throw new DaoException("No se pudo insertar la inscripción.", e);
+               throw new DaoException(ErroresSql.mensaje(e, "No se pudo insertar la inscripción."), e);
         }
     }
 
@@ -68,7 +66,7 @@ public class InscripcionDao implements CrudDao<Inscripcion> {
                                            " en la materia " + i.idMateria() + " no existe.");
                 }
         } catch (SQLException e) {
-            throw new DaoException("No se pudo modificar la inscripción.", e);
+            throw new DaoException(ErroresSql.mensaje(e, "No se pudo modificar la inscripción."), e);
         }
     }
 

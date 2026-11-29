@@ -30,7 +30,7 @@ public class MateriaDao implements CrudDao<Materia> {
                     return new Materia(rs.getInt(1),m.nombre(), m.creditos());
                }
           } catch (SQLException e) {
-               throw new DaoException("No se pudo insertar la materia.", e);
+               throw new DaoException(ErroresSql.mensaje(e, "No se pudo insertar la materia."), e);
           }
      }
      
@@ -65,7 +65,7 @@ public class MateriaDao implements CrudDao<Materia> {
                     throw new DaoException("La materia " + m.idMateria() + " ya no existe.");
                }
           } catch (SQLException e) {
-               throw new DaoException("No se pudo modificar la materia.", e);
+               throw new DaoException(ErroresSql.mensaje(e, "No se pudo modificar la materia."), e);
           }
      }
      

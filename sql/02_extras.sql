@@ -1,177 +1,183 @@
 -- =====================================================================
--- 02_extras.sql  -  Triggers, funciones, procedimientos y vista (PostgreSQL)
--- Se puede correr varias veces (usa CREATE OR REPLACE / DROP ... IF EXISTS).
+-- 02_extras.sql  -  Bitacora, funciones, vista, procedimientos y triggers
+-- Equivalente en PostgreSQL del script SQL Server de Salvador.
+-- Se puede correr varias veces (CREATE OR REPLACE / DROP ... IF EXISTS).
 -- Requiere haber corrido 01_crud_escuela.sql en la base crud_escuela.
+--
+-- Equivalencias de nombres:
+--   SQL Server (Salvador)            PostgreSQL (este archivo)
+--   Bitacora                         bitacora
+--   fn_Estado                        fn_estado
+--   fn_PromedioAlumno                fn_promedio_alumno
+--   vw_InscripcionesDetalle          vw_inscripciones_detalle
+--   sp_ReporteAlumnos                fn_reporte_alumnos   (*)
+--   sp_InscribirAlumno               sp_inscribir_alumno
+--   trg_Inscripcion_Auditoria        trg_inscripcion_auditoria
+--   trg_Inscripcion_LimiteMaterias   trg_inscripcion_limite_materias
+--
+-- (*) En PostgreSQL un PROCEDURE no devuelve filas (solo se usa con CALL),
+--     asi que el reporte, que devuelve una tabla, es una FUNCION:
+--     SELECT * FROM fn_reporte_alumnos();
 -- =====================================================================
 SET client_encoding = 'UTF8';
 
 -- ---------------------------------------------------------------------
--- 1) Bitacora de inscripciones  (tabla + TRIGGER AFTER INSERT/UPDATE/DELETE)
---    No lleva llaves foraneas a proposito: asi conserva el historial
---    aunque se borre el alumno o la materia (eliminacion en cascada).
+-- TABLA DE BITACORA (la usa el trigger de auditoria)
 -- ---------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS bitacora_inscripcion (
-    id_bitacora    INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    fecha          TIMESTAMP   NOT NULL DEFAULT now(),
-    usuario        TEXT        NOT NULL DEFAULT current_user,
-    accion         VARCHAR(10) NOT NULL,
-    id_alumno      INT,
-    id_materia     INT,
-    calif_anterior NUMERIC(4,1),
-    calif_nueva    NUMERIC(4,1)
+CREATE TABLE IF NOT EXISTS bitacora (
+    id_bitacora INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    tabla       VARCHAR(50)  NOT NULL,
+    operacion   VARCHAR(10)  NOT NULL,
+    detalle     VARCHAR(300),
+    fecha       TIMESTAMP    NOT NULL DEFAULT now(),
+    usuario     VARCHAR(128) NOT NULL DEFAULT current_user
 );
 
-CREATE OR REPLACE FUNCTION fn_bitacora_inscripcion() RETURNS TRIGGER AS $$
-BEGIN
-    IF TG_OP = 'INSERT' THEN
-        INSERT INTO bitacora_inscripcion (accion, id_alumno, id_materia, calif_nueva)
-        VALUES ('INSERT', NEW.id_alumno, NEW.id_materia, NEW.calificacion);
-        RETURN NEW;
-    ELSIF TG_OP = 'UPDATE' THEN
-        INSERT INTO bitacora_inscripcion (accion, id_alumno, id_materia, calif_anterior, calif_nueva)
-        VALUES ('UPDATE', NEW.id_alumno, NEW.id_materia, OLD.calificacion, NEW.calificacion);
-        RETURN NEW;
-    ELSE
-        INSERT INTO bitacora_inscripcion (accion, id_alumno, id_materia, calif_anterior)
-        VALUES ('DELETE', OLD.id_alumno, OLD.id_materia, OLD.calificacion);
-        RETURN OLD;
-    END IF;
-END;
-$$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS trg_bitacora_inscripcion ON inscripcion;
-CREATE TRIGGER trg_bitacora_inscripcion
-    AFTER INSERT OR UPDATE OR DELETE ON inscripcion
-    FOR EACH ROW EXECUTE FUNCTION fn_bitacora_inscripcion();
-
 -- ---------------------------------------------------------------------
--- 2) Normalizar datos del alumno  (TRIGGER BEFORE INSERT/UPDATE)
---    Quita espacios del nombre y deja el correo en minusculas.
+-- FUNCIONES
 -- ---------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION fn_normaliza_alumno() RETURNS TRIGGER AS $$
-BEGIN
-    NEW.nombre := trim(NEW.nombre);
-    IF NEW.correo IS NOT NULL THEN
-        NEW.correo := NULLIF(lower(trim(NEW.correo)), '');
-    END IF;
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS trg_normaliza_alumno ON alumno;
-CREATE TRIGGER trg_normaliza_alumno
-    BEFORE INSERT OR UPDATE ON alumno
-    FOR EACH ROW EXECUTE FUNCTION fn_normaliza_alumno();
-
--- ---------------------------------------------------------------------
--- 3) Regla de negocio: maximo de materias por alumno  (TRIGGER BEFORE INSERT)
---    Cambia c_max si quieren otro limite.
--- ---------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION fn_limite_inscripciones() RETURNS TRIGGER AS $$
-DECLARE
-    c_max   CONSTANT INT := 6;
-    v_total INT;
-BEGIN
-    SELECT count(*) INTO v_total FROM inscripcion WHERE id_alumno = NEW.id_alumno;
-    IF v_total >= c_max THEN
-        RAISE EXCEPTION 'El alumno % ya tiene el máximo de % materias inscritas.',
-            NEW.id_alumno, c_max;
-    END IF;
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS trg_limite_inscripciones ON inscripcion;
-CREATE TRIGGER trg_limite_inscripciones
-    BEFORE INSERT ON inscripcion
-    FOR EACH ROW EXECUTE FUNCTION fn_limite_inscripciones();
-
--- ---------------------------------------------------------------------
--- 4) FUNCIONES
--- ---------------------------------------------------------------------
--- Promedio de un alumno (NULL si no tiene calificaciones).
-CREATE OR REPLACE FUNCTION promedio_alumno(p_id_alumno INT) RETURNS NUMERIC AS $$
-    SELECT round(avg(calificacion), 1)
-    FROM inscripcion
-    WHERE id_alumno = p_id_alumno;
-$$ LANGUAGE sql STABLE;
-
--- Estado de una calificacion (se aprueba con 70 o mas; ajustalo si hace falta).
-CREATE OR REPLACE FUNCTION estado_inscripcion(p_calificacion NUMERIC) RETURNS TEXT AS $$
+-- Texto del estado segun la calificacion (70 es la minima aprobatoria)
+CREATE OR REPLACE FUNCTION fn_estado(p_calificacion NUMERIC) RETURNS VARCHAR AS $$
     SELECT CASE
         WHEN p_calificacion IS NULL THEN 'Sin calificar'
         WHEN p_calificacion >= 70   THEN 'Aprobado'
         ELSE 'Reprobado'
-    END;
+    END::varchar;
 $$ LANGUAGE sql IMMUTABLE;
 
+-- Promedio de calificaciones de un alumno (NULL si aun no tiene calificaciones)
+CREATE OR REPLACE FUNCTION fn_promedio_alumno(p_id_alumno INT) RETURNS NUMERIC(5,2) AS $$
+    SELECT round(avg(calificacion), 2)::numeric(5,2)
+    FROM inscripcion
+    WHERE id_alumno = p_id_alumno;
+$$ LANGUAGE sql STABLE;
+
 -- ---------------------------------------------------------------------
--- 5) PROCEDIMIENTOS
+-- VISTA
+-- Inscripciones con nombres legibles y el estado calculado por la funcion
 -- ---------------------------------------------------------------------
--- Inscribe validando que existan alumno y materia y que no este ya inscrito.
-CREATE OR REPLACE PROCEDURE inscribir_alumno(
-    p_id_alumno INT, p_id_materia INT, p_calificacion NUMERIC DEFAULT NULL)
+CREATE OR REPLACE VIEW vw_inscripciones_detalle AS
+SELECT a.id_alumno,
+       a.nombre       AS alumno,
+       m.nombre       AS materia,
+       m.creditos,
+       i.calificacion,
+       fn_estado(i.calificacion) AS estado
+FROM inscripcion i
+JOIN alumno  a ON a.id_alumno  = i.id_alumno
+JOIN materia m ON m.id_materia = i.id_materia;
+
+-- ---------------------------------------------------------------------
+-- REPORTE: una fila por alumno con su numero de materias y su promedio
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_reporte_alumnos()
+RETURNS TABLE (id_alumno INT, nombre VARCHAR, materias BIGINT, promedio NUMERIC(5,2)) AS $$
+    SELECT a.id_alumno,
+           a.nombre,
+           count(i.id_materia),
+           fn_promedio_alumno(a.id_alumno)
+    FROM alumno a
+    LEFT JOIN inscripcion i ON i.id_alumno = a.id_alumno
+    GROUP BY a.id_alumno, a.nombre
+    ORDER BY a.nombre;
+$$ LANGUAGE sql STABLE;
+
+-- ---------------------------------------------------------------------
+-- PROCEDIMIENTO: inscribe a un alumno validando todo.
+-- Si algo falla, RAISE EXCEPTION cancela la operacion completa
+-- (en PostgreSQL el procedimiento corre dentro de la transaccion de quien lo llama).
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE PROCEDURE sp_inscribir_alumno(
+    p_id_alumno     INT,
+    p_id_materia    INT,
+    p_calificacion  NUMERIC DEFAULT NULL)
 LANGUAGE plpgsql AS $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM alumno WHERE id_alumno = p_id_alumno) THEN
-        RAISE EXCEPTION 'No existe el alumno %.', p_id_alumno;
+        RAISE EXCEPTION 'El alumno no existe.';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM materia WHERE id_materia = p_id_materia) THEN
-        RAISE EXCEPTION 'No existe la materia %.', p_id_materia;
+        RAISE EXCEPTION 'La materia no existe.';
     END IF;
     IF EXISTS (SELECT 1 FROM inscripcion
                WHERE id_alumno = p_id_alumno AND id_materia = p_id_materia) THEN
-        RAISE EXCEPTION 'El alumno % ya está inscrito en la materia %.',
-            p_id_alumno, p_id_materia;
+        RAISE EXCEPTION 'El alumno ya está inscrito en esa materia.';
     END IF;
+
     INSERT INTO inscripcion (id_alumno, id_materia, calificacion)
     VALUES (p_id_alumno, p_id_materia, p_calificacion);
 END;
 $$;
 
--- Eliminacion en cascada como unidad atomica: o se borra todo o no se borra nada.
-CREATE OR REPLACE PROCEDURE eliminar_alumno_cascada(p_id_alumno INT)
-LANGUAGE plpgsql AS $$
+-- ---------------------------------------------------------------------
+-- TRIGGER 1) Auditoria: registra en bitacora cada INSERT, UPDATE y DELETE
+--            sobre inscripcion (en UPDATE guarda el valor anterior y el nuevo)
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_trg_inscripcion_auditoria() RETURNS TRIGGER AS $$
 BEGIN
-    DELETE FROM inscripcion WHERE id_alumno = p_id_alumno;
-    DELETE FROM alumno      WHERE id_alumno = p_id_alumno;
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'No existe el alumno %.', p_id_alumno;   -- deshace el DELETE anterior
+    IF TG_OP = 'INSERT' THEN
+        INSERT INTO bitacora (tabla, operacion, detalle)
+        VALUES ('Inscripcion', 'INSERT',
+                concat('Alumno ', NEW.id_alumno, ', materia ', NEW.id_materia,
+                       ', calificacion ', NEW.calificacion));
+        RETURN NEW;
+    ELSIF TG_OP = 'UPDATE' THEN
+        INSERT INTO bitacora (tabla, operacion, detalle)
+        VALUES ('Inscripcion', 'UPDATE',
+                concat('Alumno ', NEW.id_alumno, ', materia ', NEW.id_materia,
+                       ', calificacion ', OLD.calificacion, ' -> ', NEW.calificacion));
+        RETURN NEW;
+    ELSE
+        INSERT INTO bitacora (tabla, operacion, detalle)
+        VALUES ('Inscripcion', 'DELETE',
+                concat('Alumno ', OLD.id_alumno, ', materia ', OLD.id_materia,
+                       ', calificacion ', OLD.calificacion));
+        RETURN OLD;
     END IF;
 END;
-$$;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_inscripcion_auditoria ON inscripcion;
+CREATE TRIGGER trg_inscripcion_auditoria
+    AFTER INSERT OR UPDATE OR DELETE ON inscripcion
+    FOR EACH ROW EXECUTE FUNCTION fn_trg_inscripcion_auditoria();
 
 -- ---------------------------------------------------------------------
--- 6) VISTA con nombres (util para mostrar inscripciones en la interfaz)
+-- TRIGGER 2) Regla de negocio: un alumno no puede tener mas de 5 materias.
+--            En SQL Server era AFTER INSERT + ROLLBACK; en PostgreSQL lo
+--            correcto es BEFORE INSERT y rechazar la fila con una excepcion.
 -- ---------------------------------------------------------------------
-CREATE OR REPLACE VIEW v_inscripciones AS
-SELECT i.id_alumno,
-       a.nombre  AS alumno,
-       i.id_materia,
-       m.nombre  AS materia,
-       m.creditos,
-       i.calificacion,
-       estado_inscripcion(i.calificacion) AS estado
-FROM inscripcion i
-JOIN alumno  a ON a.id_alumno  = i.id_alumno
-JOIN materia m ON m.id_materia = i.id_materia;
+CREATE OR REPLACE FUNCTION fn_trg_inscripcion_limite_materias() RETURNS TRIGGER AS $$
+BEGIN
+    IF (SELECT count(*) FROM inscripcion WHERE id_alumno = NEW.id_alumno) >= 5 THEN
+        RAISE EXCEPTION 'Un alumno no puede estar inscrito en más de 5 materias.';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_inscripcion_limite_materias ON inscripcion;
+CREATE TRIGGER trg_inscripcion_limite_materias
+    BEFORE INSERT ON inscripcion
+    FOR EACH ROW EXECUTE FUNCTION fn_trg_inscripcion_limite_materias();
 
 -- =====================================================================
 -- PRUEBAS (quita los "-- " y ejecuta de una en una)
 -- =====================================================================
--- SELECT promedio_alumno(1);                         -- 87.5 con los datos de ejemplo
--- SELECT * FROM v_inscripciones;
--- CALL inscribir_alumno(2, 2, 88);                   -- OK
--- CALL inscribir_alumno(2, 2);                       -- error: ya inscrito
+-- SELECT * FROM vw_inscripciones_detalle;
+-- SELECT * FROM fn_reporte_alumnos();
+-- SELECT fn_promedio_alumno(1);                          -- 87.50 con los datos de ejemplo
+-- SELECT * FROM bitacora ORDER BY id_bitacora DESC;
+-- CALL sp_inscribir_alumno(2, 2, 88);                    -- OK
+-- CALL sp_inscribir_alumno(2, 2);                        -- error: ya inscrito
+-- CALL sp_inscribir_alumno(99, 1);                       -- error: el alumno no existe
 -- UPDATE inscripcion SET calificacion = 101
---     WHERE id_alumno = 1 AND id_materia = 1;        -- error: viola el CHECK
--- INSERT INTO alumno (nombre, correo) VALUES ('  Pepe ', ' PEPE@Mail.COM ');
--- SELECT * FROM alumno;                              -- Pepe / pepe@mail.com (normalizado)
--- SELECT * FROM bitacora_inscripcion;
+--     WHERE id_alumno = 1 AND id_materia = 1;            -- error: viola el CHECK
+-- INSERT INTO materia (nombre, creditos) VALUES ('Redes', 11);   -- error: creditos 1 a 10
 --
 -- Transaccion: se deshace todo con ROLLBACK
 -- BEGIN;
 --     DELETE FROM inscripcion WHERE id_alumno = 1;
---     SELECT count(*) FROM inscripcion;              -- 1
+--     SELECT count(*) FROM inscripcion;                  -- 1
 -- ROLLBACK;
--- SELECT count(*) FROM inscripcion;                  -- vuelve a ser 3 (o los que tengas)
+-- SELECT count(*) FROM inscripcion;                      -- vuelve a ser 3
