@@ -4,7 +4,7 @@ import ui.MenuIndex;
 
 /**
  * Unico punto de entrada de la aplicacion (capa main).
- * Solo configura el aspecto y abre la ventana; no contiene logica.
+ * Solo configura el aspecto y abre la ventana, no contiene logica.
  *
  * @author David MD
  */

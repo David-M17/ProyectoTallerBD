@@ -18,8 +18,8 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Ventana de reportes (equivalente a FormReportes de la version .NET).
- * Hecha a mano (sin .form) para no chocar con la GUI generada de MenuIndex.
+ * La ventana de reportes es equivalente a FormReportes de la version .NET).
+ * Hecha sin .form para no chocar con la GUI generada de MenuIndex.
  *   1) Inscripciones detalle  -> vista vw_inscripciones_detalle (usa fn_estado)
  *   2) Promedio por alumno    -> funcion fn_reporte_alumnos (usa fn_promedio_alumno)
  *   3) Bitacora               -> tabla llenada por el trigger de auditoria

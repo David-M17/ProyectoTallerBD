@@ -17,7 +17,7 @@ final class ErroresSql {
 
     private ErroresSql() { }
 
-    /** Devuelve el mensaje para el usuario, o porDefecto si no se reconoce el error. */
+    // Devuelve el mensaje para el usuario, o porDefecto si no se reconoce el error.
     static String mensaje(SQLException e, String porDefecto) {
         String estado = e.getSQLState();
         String restriccion = null;
@@ -33,14 +33,29 @@ final class ErroresSql {
         }
         if (restriccion != null && (VIOLACION_CHECK.equals(estado) || VIOLACION_UNICO.equals(estado))) {
             switch (restriccion) {
-                case "chk_alumno_nombre":     return "El nombre del alumno no puede estar vacío.";
-                case "chk_alumno_correo":     return "El correo no tiene un formato válido (ejemplo: nombre@dominio.com).";
-                case "chk_materia_nombre":    return "El nombre de la materia no puede estar vacío.";
-                case "chk_materia_creditos":  return "Los créditos deben estar entre 1 y 10.";
-                case "chk_insc_calificacion": return "La calificación debe estar entre 0 y 100.";
-                case "ux_alumno_correo":      return "Ya existe un alumno con ese correo.";
-                case "pk_inscripcion":        return "El alumno ya está inscrito en esa materia.";
-                default: break;
+                case "chk_alumno_nombre" -> {
+                     return "El nombre del alumno no puede estar vacío.";
+                  }
+                case "chk_alumno_correo" -> {
+                     return "El correo no tiene un formato válido (Utilice la forma: nombre@dominio.com).";
+                  }
+                case "chk_materia_nombre" -> {
+                     return "El nombre de la materia no puede estar vacío.";
+                  }
+                case "chk_materia_creditos" -> {
+                     return "Los créditos deben estar entre 1 y 10.";
+                  }
+                case "chk_insc_calificacion" -> {
+                     return "La calificación debe estar entre 0 y 100.";
+                  }
+                case "ux_alumno_correo" -> {
+                     return "Ya existe un alumno con ese correo.";
+                  }
+                case "pk_inscripcion" -> {
+                     return "El alumno ya está inscrito en esa materia.";
+                  }
+                default -> {
+                  }
             }
         }
         return porDefecto;
