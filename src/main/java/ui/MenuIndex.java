@@ -24,9 +24,101 @@ public class MenuIndex extends javax.swing.JFrame {
     public MenuIndex() {
         initComponents();
         setLocationRelativeTo(null); // Centra la ventana
-        cmbTabla.addActionListener(e -> cargarTabla());
+        // Al cambiar de tabla se borra la busqueda (igual que en la version .NET)
+        cmbTabla.addActionListener(e -> {
+            txtBuscar.setText("");
+            cargarTabla();
+        });
+        crearBarraBusqueda();
         crearMenuReportes();
         cargarTabla();
+    }
+
+    // ---- Buscar / Limpiar (equivalente a Buscar() de la version .NET) ----
+    // Se arma a mano, fuera del codigo generado. Filtra en memoria las filas ya
+    // cargadas: una fila se muestra si CUALQUIER columna contiene el texto
+    // (sin distinguir mayusculas). Con el texto vacio se muestran todas.
+    private final JTextField txtBuscar = new JTextField(18);
+    private final JLabel lblResultados = new JLabel(" ");
+
+    private void crearBarraBusqueda() {
+        JButton btnBuscar = new JButton("Buscar");
+        btnBuscar.setBackground(new java.awt.Color(91, 42, 134));
+        btnBuscar.setForeground(java.awt.Color.WHITE);
+        btnBuscar.addActionListener(e -> buscar());
+        JButton btnLimpiar = new JButton("Limpiar");
+        btnLimpiar.setBackground(new java.awt.Color(177, 74, 237));
+        btnLimpiar.setForeground(java.awt.Color.WHITE);
+        btnLimpiar.addActionListener(e -> {
+            txtBuscar.setText("");
+            buscar();
+            txtBuscar.requestFocusInWindow();
+        });
+        txtBuscar.addActionListener(e -> buscar()); // Enter = Buscar
+
+        // Igual que en la version .NET: el campo de busqueda queda a la derecha del combo
+        // y los botones Buscar/Limpiar a la derecha de Insertar/Modificar/Eliminar.
+        // Se vuelve a definir el layout de jPanel1 (con los mismos componentes y medidas)
+        // para no tocar initComponents.
+        javax.swing.GroupLayout.Alignment IZQ = javax.swing.GroupLayout.Alignment.LEADING;
+        javax.swing.GroupLayout.Alignment BASE = javax.swing.GroupLayout.Alignment.BASELINE;
+        int P = javax.swing.GroupLayout.PREFERRED_SIZE;
+        int D = javax.swing.GroupLayout.DEFAULT_SIZE;
+        javax.swing.GroupLayout lay = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(lay);
+        lay.setHorizontalGroup(
+            lay.createParallelGroup(IZQ)
+            .addGroup(lay.createSequentialGroup()
+                .addContainerGap().addComponent(jLabel1))
+            .addGroup(lay.createSequentialGroup()
+                .addGap(91, 91, 91)
+                .addGroup(lay.createParallelGroup(IZQ)
+                    .addComponent(cmbTabla, P, 121, P)
+                    .addGroup(lay.createSequentialGroup()
+                        .addComponent(btnInsertar).addGap(26, 26, 26)
+                        .addComponent(btnModificar).addGap(26, 26, 26)
+                        .addComponent(btnEliminar)))
+                .addGap(40, 40, 40)
+                .addGroup(lay.createParallelGroup(IZQ)
+                    .addComponent(txtBuscar, P, 260, P)
+                    .addGroup(lay.createSequentialGroup()
+                        .addComponent(btnBuscar).addGap(10, 10, 10)
+                        .addComponent(btnLimpiar).addGap(12, 12, 12)
+                        .addComponent(lblResultados)))
+                .addGap(0, 0, Short.MAX_VALUE))
+            .addGroup(lay.createSequentialGroup()
+                .addContainerGap().addComponent(jScrollPane1).addContainerGap())
+        );
+        lay.setVerticalGroup(
+            lay.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(lay.createParallelGroup(BASE)
+                    .addComponent(cmbTabla, P, D, P)
+                    .addComponent(txtBuscar, P, D, P))
+                .addGap(18, 18, 18)
+                .addGroup(lay.createParallelGroup(BASE)
+                    .addComponent(btnInsertar).addComponent(btnModificar).addComponent(btnEliminar)
+                    .addComponent(btnBuscar).addComponent(btnLimpiar).addComponent(lblResultados))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 55, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, P, 348, P)
+                .addContainerGap()
+        );
+    }
+
+    private void buscar() {
+        String texto = txtBuscar.getText().trim();
+        javax.swing.table.TableModel modelo = tblDatos.getModel();
+        javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter =
+                new javax.swing.table.TableRowSorter<>(modelo);
+        if (!texto.isEmpty()) {
+            // Pattern.quote: lo escrito se busca literal (comodines como . o * no cuentan)
+            sorter.setRowFilter(RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(texto)));
+        }
+        tblDatos.setRowSorter(sorter);
+        int visibles = tblDatos.getRowCount();
+        lblResultados.setText(texto.isEmpty() ? visibles + " registro(s)" : visibles + " resultado(s)");
     }
 
     // Menu "Reportes" (vista, promedio por alumno y bitacora). Se arma a mano,
@@ -77,6 +169,7 @@ public class MenuIndex extends javax.swing.JFrame {
                 }
             }
             tblDatos.setModel(modelo);
+            buscar(); // conserva el filtro despues de insertar, modificar o eliminar
         } catch (DaoException ex) {
             JOptionPane.showMessageDialog(this, "Error al consultar: " + ex.getMessage(), "Error",
                     JOptionPane.ERROR_MESSAGE);
