@@ -26,7 +26,21 @@ public class MenuIndex extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null); // Centra la ventana
         cmbTabla.addActionListener(e -> cargarTabla());
+        crearMenuReportes();
         cargarTabla();
+    }
+
+    // Menu "Reportes" (vista, promedio por alumno y bitacora). Se arma a mano, fuera del codigo generado.
+    private void crearMenuReportes() {
+        JMenuBar barra = new JMenuBar();
+        JMenu menu = new JMenu("Reportes");
+        JMenuItem abrir = new JMenuItem("Abrir reportes...");
+        abrir.addActionListener(e -> new VentanaReportes(this).setVisible(true));
+        menu.add(abrir);
+        barra.add(menu);
+        setJMenuBar(barra);
+        pack();
+        setLocationRelativeTo(null);
     }
 
     private void cargarTabla() {

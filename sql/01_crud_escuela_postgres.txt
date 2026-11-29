@@ -1,17 +1,3 @@
--- =====================================================================
--- 01_crud_escuela.sql  -  Esquema base, CHECK y datos de ejemplo (PostgreSQL)
--- Proyecto: ProyectoT4TallerBD (CRUD en Java)
--- Equivalente en PostgreSQL del script SQL Server de Salvador (CrudEscuela).
---
--- Uso en una base NUEVA:
---   1) Conectado a la base "postgres":   CREATE DATABASE crud_escuela;
---   2) Conectate a crud_escuela (psql: \c crud_escuela) y corre este archivo.
---   3) Corre 02_extras.sql.
---
--- Para empezar de cero: borra la base (pgAdmin: clic derecho > Delete) y repite.
--- =====================================================================
-SET client_encoding = 'UTF8';
-
 CREATE TABLE alumno (
     id_alumno INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre    VARCHAR(100) NOT NULL,
@@ -22,15 +8,17 @@ CREATE TABLE alumno (
     CONSTRAINT chk_alumno_correo CHECK (correo IS NULL OR correo ~ '^[^@ ]+@[^@ ]+\.[^@ ]+$')
 );
 
--- No se repite el correo de los alumnos (sin distinguir mayusculas, como SQL Server)
-CREATE UNIQUE INDEX ux_alumno_correo ON alumno (lower(correo)) WHERE correo IS NOT NULL;
+-- No se repite el correo de los alumnos (sin distinguir mayusculas)
+CREATE UNIQUE INDEX ux_alumno_correo 
+ON alumno (lower(correo)) 
+WHERE correo IS NOT NULL;
 
 CREATE TABLE materia (
     id_materia INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre     VARCHAR(100) NOT NULL,
     creditos   INT NOT NULL,
     CONSTRAINT chk_materia_nombre   CHECK (length(trim(nombre)) > 0),
-    -- Creditos en un rango razonable: de 1 a 10
+    -- Creditos en un rango de 1 a 10
     CONSTRAINT chk_materia_creditos CHECK (creditos BETWEEN 1 AND 10)
 );
 
