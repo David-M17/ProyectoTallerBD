@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import model.Materia;
@@ -14,14 +15,14 @@ import model.Materia;
  * @author David MD
  */
 public class MateriaDao implements CrudDao<Materia> {
-// SQLState de postgreSQL para "foreign_key_violation"
-     private static final String FK_VIOLATION = "23503";
+// Codigo de error de MySQL 1451: no se puede borrar la fila padre (llave foranea)
+     private static final int FK_VIOLATION = 1451;
      
      @Override
      public Materia insertar(Materia m) throws DaoException{
           String sql = "INSERT INTO materia (nombre, creditos) VALUES (?, ?)";
           try (Connection con = ConnectionFactory.getConnection();
-               PreparedStatement ps = con.prepareStatement(sql, new String[] {"id_materia"})) {
+               PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                ps.setString(1, m.nombre());
                ps.setInt(2, m.creditos());
                ps.executeUpdate();
@@ -78,7 +79,7 @@ public class MateriaDao implements CrudDao<Materia> {
                ps.executeUpdate();
                
           } catch (SQLException e) {
-               if (FK_VIOLATION.equals(e.getSQLState())) {
+               if (e.getErrorCode() == FK_VIOLATION) {
                     throw new RegistrosRelacionadosException(
                             "No se puede eliminar la materia porque tiene inscripciones.",
                             contarInscripciones(m.idMateria()));

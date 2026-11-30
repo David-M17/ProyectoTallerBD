@@ -21,8 +21,9 @@ import javax.swing.table.DefaultTableModel;
  * Ventana de reportes (equivalente a FormReportes de la version .NET).
  * Hecha a mano (sin .form) para no chocar con la GUI generada de MenuIndex.
  *   1) Inscripciones detalle  -> vista vw_inscripciones_detalle (usa fn_estado)
- *   2) Promedio por alumno    -> funcion fn_reporte_alumnos (usa fn_promedio_alumno)
- *   3) Bitacora               -> tabla llenada por el trigger de auditoria
+ *   2) Promedio por alumno    -> procedimiento sp_reporte_alumnos (usa fn_promedio_alumno)
+ *   3) Cupo de materias       -> vista vw_cupo_materias (la mantienen los triggers)
+ *   4) Bitacora               -> tabla llenada por el trigger de auditoria
  */
 public class VentanaReportes extends JDialog {
 
@@ -32,6 +33,7 @@ public class VentanaReportes extends JDialog {
     private final JTabbedPane pestanas = new JTabbedPane();
     private final JTable tblInscripciones = crearTabla();
     private final JTable tblPromedios = crearTabla();
+    private final JTable tblCupo = crearTabla();
     private final JTable tblBitacora = crearTabla();
 
     public VentanaReportes(JFrame padre) {
@@ -59,6 +61,7 @@ public class VentanaReportes extends JDialog {
 
         pestanas.addTab("Inscripciones detalle", new JScrollPane(tblInscripciones));
         pestanas.addTab("Promedio por alumno", new JScrollPane(tblPromedios));
+        pestanas.addTab("Cupo de materias", new JScrollPane(tblCupo));
         pestanas.addTab("Bitácora", new JScrollPane(tblBitacora));
 
         getContentPane().setLayout(new BorderLayout());
@@ -81,6 +84,7 @@ public class VentanaReportes extends JDialog {
         try {
             mostrar(tblInscripciones, dao.inscripcionesDetalle());
             mostrar(tblPromedios, dao.promedioPorAlumno());
+            mostrar(tblCupo, dao.cupoMaterias());
             mostrar(tblBitacora, dao.bitacora());
         } catch (DaoException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);

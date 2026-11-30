@@ -1,3 +1,4 @@
-   db.url=jdbc:postgresql://localhost:5432/crud_escuela
-   db.user=postgres
-   db.password=CAMBIAR
+# Copia este archivo como db.properties y pon tu usuario/contraseña de MySQL.
+db.url=jdbc:mysql://127.0.0.1:3306/crud_escuela?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=root
+db.password=TU_CONTRASEÑA
