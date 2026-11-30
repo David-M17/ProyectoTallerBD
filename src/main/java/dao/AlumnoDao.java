@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import model.Alumno;
@@ -14,14 +15,14 @@ import model.Alumno;
  * @author David MD
  */
 public class AlumnoDao implements CrudDao<Alumno> {
-     // SQLState de postgreSQL para "foreign_key_violation"
-     private static final String FK_VIOLATION = "23503";
+     // Codigo de error de MySQL 1451: no se puede borrar la fila padre (llave foranea)
+     private static final int FK_VIOLATION = 1451;
      
      @Override
      public Alumno insertar(Alumno a) throws DaoException{
           String sql = "INSERT INTO alumno (nombre, correo) VALUES (?, ?)";
           try (Connection con = ConnectionFactory.getConnection();
-               PreparedStatement ps = con.prepareStatement(sql, new String[] {"id_alumno"})) {
+               PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                ps.setString(1, a.nombre());
                ps.setString(2, a.correo());
                ps.executeUpdate();
@@ -78,7 +79,7 @@ public class AlumnoDao implements CrudDao<Alumno> {
                ps.executeUpdate();
                
           } catch (SQLException e) {
-               if (FK_VIOLATION.equals(e.getSQLState())) {
+               if (e.getErrorCode() == FK_VIOLATION) {
                     throw new RegistrosRelacionadosException(
                             "No se puede eliminar al alumno porque tiene inscripciones.",
                             contarInscripciones(a.idAlumno()));
