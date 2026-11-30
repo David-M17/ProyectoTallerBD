@@ -17,11 +17,11 @@ BEGIN
 END $$;
 
 -- 2) Un usuario por persona (LOGIN). La contrasena NO va en este archivo:
---    se pone despues con  \password dev_david   (en psql)
+--    se pone despues con  \password dev_david   
 DO $$
 DECLARE u text;
 BEGIN
-    FOREACH u IN ARRAY ARRAY['dev_david', 'dev_isaac'] LOOP
+    FOREACH u IN ARRAY ARRAY['dev_david', 'dev_issac'] LOOP
         IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = u) THEN
             EXECUTE format('CREATE ROLE %I LOGIN', u);
         END IF;
@@ -30,7 +30,7 @@ BEGIN
 END $$;
 
 -- 3) Permisos del grupo
--- Entrar a la base y ver el esquema (nada de crear objetos: no CREATE)
+-- Entrar a la base y ver el esquema (nada de crear objetos)
 GRANT CONNECT ON DATABASE crud_escuela TO rol_crud_escuela;
 GRANT USAGE ON SCHEMA public TO rol_crud_escuela;
 
@@ -42,12 +42,12 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON alumno, materia, inscripcion TO rol_crud
 GRANT SELECT ON vw_inscripciones_detalle TO rol_crud_escuela;
 GRANT SELECT, INSERT ON bitacora TO rol_crud_escuela;
 
--- Funciones y procedimiento (por defecto PostgreSQL ya da EXECUTE a todos; se deja explicito)
+-- Funciones y procedimiento (por defecto PostgreSQL ya da EXECUTE a todos)
 GRANT EXECUTE ON FUNCTION fn_estado(numeric), fn_promedio_alumno(int), fn_reporte_alumnos()
     TO rol_crud_escuela;
 GRANT EXECUTE ON PROCEDURE sp_inscribir_alumno(int, int, numeric) TO rol_crud_escuela;
 
--- Los usuarios normales no pueden crear tablas en public (en PG 15+ ya viene asi; se asegura)
+-- Los usuarios normales no pueden crear tablas en public (en PG 15 en adelante ya viene por defecto)
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 
 -- =====================================================================
@@ -55,11 +55,11 @@ REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 --   \du                                   (en psql)
 --   SELECT * FROM information_schema.role_table_grants
 --     WHERE grantee = 'rol_crud_escuela' ORDER BY table_name;
--- Poner contrasena (en psql, pide la contrasena sin mostrarla):
+-- Poner contraseña (en psql, pide la contrasena sin mostrarla):
 --   \password dev_david
---   \password dev_isaac
+--   \password dev_issac
 -- Agregar a otra persona:
 --   CREATE ROLE dev_salvador LOGIN;  GRANT rol_crud_escuela TO dev_salvador;  \password dev_salvador
 -- Quitar a alguien:
---   REVOKE rol_crud_escuela FROM dev_isaac;   -- o:  DROP ROLE dev_isaac;
+--   REVOKE rol_crud_escuela FROM dev_issac;   -- o:  DROP ROLE dev_issac;
 -- =====================================================================
