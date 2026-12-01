@@ -17,14 +17,6 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Ventana de reportes (equivalente a FormReportes de la version .NET).
- * Hecha a mano (sin .form) para no chocar con la GUI generada de MenuIndex.
- *   1) Inscripciones detalle  -> vista vw_inscripciones_detalle (usa fn_estado)
- *   2) Promedio por alumno    -> procedimiento sp_reporte_alumnos (usa fn_promedio_alumno)
- *   3) Cupo de materias       -> vista vw_cupo_materias (la mantienen los triggers)
- *   4) Bitacora               -> tabla llenada por el trigger de auditoria
- */
 public class VentanaReportes extends JDialog {
 
     private static final Color MORADO = new Color(102, 0, 153);

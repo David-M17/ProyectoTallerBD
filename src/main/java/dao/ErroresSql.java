@@ -4,12 +4,8 @@ import java.sql.SQLException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Traduce los errores de MySQL a mensajes que el usuario pueda entender.
- * Los mensajes de los procedimientos y triggers (SIGNAL SQLSTATE '45000', error 1644)
- * se muestran tal cual; las violaciones de CHECK (3819) y de UNIQUE (1062) se traducen
- * segun el nombre de la restriccion que MySQL menciona en su mensaje.
- */
+// Traduce los errores de MySQL a mensajes que el usuario pueda entender.
+ 
 final class ErroresSql {
 
     private static final int SIGNAL_PERSONALIZADO = 1644;
@@ -23,14 +19,13 @@ final class ErroresSql {
 
     private ErroresSql() { }
 
-    /** Devuelve el mensaje para el usuario, o porDefecto si no se reconoce el error. */
+    // Devuelve el mensaje para el usuario, o porDefecto si no se reconoce el error.
     static String mensaje(SQLException e, String porDefecto) {
         int codigo = e.getErrorCode();
         String texto = e.getMessage() == null ? "" : e.getMessage();
 
         if (codigo == SIGNAL_PERSONALIZADO) {
             // ya viene en espanol desde el procedimiento / trigger
-            // (algunos drivers antepone "(conn=NN) ", se lo quitamos)
             return texto.replaceFirst("^\\(conn=\\d+\\)\\s*", "");
         }
         String restriccion = null;
@@ -47,14 +42,29 @@ final class ErroresSql {
         }
         if (restriccion != null) {
             switch (restriccion) {
-                case "chk_alumno_nombre":     return "El nombre del alumno no puede estar vacío.";
-                case "chk_alumno_correo":     return "El correo no tiene un formato válido (ejemplo: nombre@dominio.com).";
-                case "chk_materia_nombre":    return "El nombre de la materia no puede estar vacío.";
-                case "chk_materia_creditos":  return "Los créditos deben estar entre 1 y 10.";
-                case "chk_insc_calificacion": return "La calificación debe estar entre 0 y 100.";
-                case "ux_alumno_correo":      return "Ya existe un alumno con ese correo.";
-                case "PRIMARY":               return "El alumno ya está inscrito en esa materia.";
-                default: break;
+                case "chk_alumno_nombre" -> {
+                     return "El nombre del alumno no puede estar vacío.";
+                  }
+                case "chk_alumno_correo" -> {
+                     return "El correo no tiene un formato válido (ejemplo: nombre@dominio.com).";
+                  }
+                case "chk_materia_nombre" -> {
+                     return "El nombre de la materia no puede estar vacío.";
+                  }
+                case "chk_materia_creditos" -> {
+                     return "Los créditos deben estar entre 1 y 10.";
+                  }
+                case "chk_insc_calificacion" -> {
+                     return "La calificación debe estar entre 0 y 100.";
+                  }
+                case "ux_alumno_correo" -> {
+                     return "Ya existe un alumno con ese correo.";
+                  }
+                case "PRIMARY" -> {
+                     return "El alumno ya está inscrito en esa materia.";
+                  }
+                default -> {
+                  }
             }
         }
         return porDefecto;

@@ -86,7 +86,7 @@ public class InscripcionDao implements CrudDao<Inscripcion> {
     @Override
     public void eliminarEnCascada(Inscripcion i) throws DaoException {
         // La tabla 'inscripcion' no tiene tablas hijas que dependan de ella (es el nivel más bajo),
-        // por lo que la eliminación en cascada aquí es idéntica a una eliminación normal.
+        // por lo que la eliminación en cascada aquí es igual a una eliminación normal.
         eliminar(i);
     }
 }

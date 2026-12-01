@@ -34,10 +34,6 @@ public class MenuIndex extends javax.swing.JFrame {
         cargarTabla();
     }
 
-    // ---- Buscar / Limpiar (equivalente a Buscar() de la version .NET) ----
-    // Se arma a mano, fuera del codigo generado. Filtra en memoria las filas ya
-    // cargadas: una fila se muestra si CUALQUIER columna contiene el texto
-    // (sin distinguir mayusculas). Con el texto vacio se muestran todas.
     private final JTextField txtBuscar = new JTextField(18);
     private final JLabel lblResultados = new JLabel(" ");
 
@@ -56,10 +52,6 @@ public class MenuIndex extends javax.swing.JFrame {
         });
         txtBuscar.addActionListener(e -> buscar()); // Enter = Buscar
 
-        // Igual que en la version .NET: el campo de busqueda queda a la derecha del combo
-        // y los botones Buscar/Limpiar a la derecha de Insertar/Modificar/Eliminar.
-        // Se vuelve a definir el layout de jPanel1 (con los mismos componentes y medidas)
-        // para no tocar initComponents.
         javax.swing.GroupLayout.Alignment IZQ = javax.swing.GroupLayout.Alignment.LEADING;
         javax.swing.GroupLayout.Alignment BASE = javax.swing.GroupLayout.Alignment.BASELINE;
         int P = javax.swing.GroupLayout.PREFERRED_SIZE;
@@ -113,7 +105,6 @@ public class MenuIndex extends javax.swing.JFrame {
         javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter =
                 new javax.swing.table.TableRowSorter<>(modelo);
         if (!texto.isEmpty()) {
-            // Pattern.quote: lo escrito se busca literal (comodines como . o * no cuentan)
             sorter.setRowFilter(RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(texto)));
         }
         tblDatos.setRowSorter(sorter);
@@ -121,8 +112,6 @@ public class MenuIndex extends javax.swing.JFrame {
         lblResultados.setText(texto.isEmpty() ? visibles + " registro(s)" : visibles + " resultado(s)");
     }
 
-    // Menu "Reportes" (vista, promedio por alumno y bitacora). Se arma a mano,
-    // fuera del codigo generado.
     private void crearMenuReportes() {
         JMenuBar barra = new JMenuBar();
         JMenu menu = new JMenu("Reportes");
@@ -194,127 +183,119 @@ public class MenuIndex extends javax.swing.JFrame {
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated
-    // Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+     private void initComponents() {
 
-        jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        cmbTabla = new javax.swing.JComboBox<>();
-        btnInsertar = new javax.swing.JButton();
-        btnModificar = new javax.swing.JButton();
-        btnEliminar = new javax.swing.JButton();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        tblDatos = new javax.swing.JTable();
+          jPanel1 = new javax.swing.JPanel();
+          jLabel1 = new javax.swing.JLabel();
+          cmbTabla = new javax.swing.JComboBox<>();
+          btnInsertar = new javax.swing.JButton();
+          btnModificar = new javax.swing.JButton();
+          btnEliminar = new javax.swing.JButton();
+          jScrollPane1 = new javax.swing.JScrollPane();
+          tblDatos = new javax.swing.JTable();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+          setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI Black", 0, 18)); // NOI18N
-        jLabel1.setText("Administración de tablas");
+          jLabel1.setFont(new java.awt.Font("Segoe UI Black", 0, 18)); // NOI18N
+          jLabel1.setText("Administración de tablas");
 
-        cmbTabla.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Alumno", "Materia", "Inscripción" }));
+          cmbTabla.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Alumno", "Materia", "Inscripción" }));
 
-        btnInsertar.setBackground(new java.awt.Color(0, 0, 102));
-        btnInsertar.setForeground(new java.awt.Color(255, 255, 255));
-        btnInsertar.setText("Insertar");
-        btnInsertar.addActionListener(this::btnInsertarActionPerformed);
+          btnInsertar.setBackground(new java.awt.Color(0, 0, 102));
+          btnInsertar.setForeground(new java.awt.Color(255, 255, 255));
+          btnInsertar.setText("Insertar");
+          btnInsertar.addActionListener(this::btnInsertarActionPerformed);
 
-        btnModificar.setBackground(new java.awt.Color(102, 0, 153));
-        btnModificar.setForeground(new java.awt.Color(255, 255, 255));
-        btnModificar.setText("Modificar");
-        btnModificar.addActionListener(this::btnModificarActionPerformed);
+          btnModificar.setBackground(new java.awt.Color(102, 0, 153));
+          btnModificar.setForeground(new java.awt.Color(255, 255, 255));
+          btnModificar.setText("Modificar");
+          btnModificar.addActionListener(this::btnModificarActionPerformed);
 
-        btnEliminar.setBackground(new java.awt.Color(102, 0, 102));
-        btnEliminar.setForeground(new java.awt.Color(255, 255, 255));
-        btnEliminar.setText("Eliminar");
-        btnEliminar.addActionListener(this::btnEliminarActionPerformed);
+          btnEliminar.setBackground(new java.awt.Color(102, 0, 102));
+          btnEliminar.setForeground(new java.awt.Color(255, 255, 255));
+          btnEliminar.setText("Eliminar");
+          btnEliminar.addActionListener(this::btnEliminarActionPerformed);
 
-        tblDatos.setModel(new javax.swing.table.DefaultTableModel(
-                new Object[][] {
-                        { null, null, null },
-                        { null, null, null },
-                        { null, null, null },
-                        { null, null, null }
-                },
-                new String[] {
-                        "IdAlumno", "Nombre", "Correo"
-                }));
-        jScrollPane1.setViewportView(tblDatos);
+          tblDatos.setModel(new javax.swing.table.DefaultTableModel(
+               new Object [][] {
+                    {null, null, null},
+                    {null, null, null},
+                    {null, null, null},
+                    {null, null, null}
+               },
+               new String [] {
+                    "IdAlumno", "Nombre", "Correo"
+               }
+          ));
+          jScrollPane1.setViewportView(tblDatos);
 
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-                jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addGroup(jPanel1Layout.createSequentialGroup()
-                                                .addGroup(jPanel1Layout
-                                                        .createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                        .addGroup(jPanel1Layout.createSequentialGroup()
-                                                                .addContainerGap()
-                                                                .addComponent(jLabel1))
-                                                        .addGroup(jPanel1Layout.createSequentialGroup()
-                                                                .addGap(91, 91, 91)
-                                                                .addGroup(jPanel1Layout.createParallelGroup(
-                                                                        javax.swing.GroupLayout.Alignment.LEADING)
-                                                                        .addGroup(jPanel1Layout.createSequentialGroup()
-                                                                                .addComponent(btnInsertar)
-                                                                                .addGap(26, 26, 26)
-                                                                                .addComponent(btnModificar)
-                                                                                .addGap(26, 26, 26)
-                                                                                .addComponent(btnEliminar))
-                                                                        .addComponent(cmbTabla,
-                                                                                javax.swing.GroupLayout.PREFERRED_SIZE,
-                                                                                121,
-                                                                                javax.swing.GroupLayout.PREFERRED_SIZE))))
-                                                .addGap(0, 343, Short.MAX_VALUE))
-                                        .addGroup(jPanel1Layout.createSequentialGroup()
-                                                .addContainerGap()
-                                                .addComponent(jScrollPane1)))
-                                .addContainerGap()));
-        jPanel1Layout.setVerticalGroup(
-                jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addContainerGap()
-                                .addComponent(jLabel1)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(cmbTabla, javax.swing.GroupLayout.PREFERRED_SIZE,
-                                        javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                        .addComponent(btnInsertar)
-                                        .addComponent(btnModificar)
-                                        .addComponent(btnEliminar))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 55,
-                                        Short.MAX_VALUE)
-                                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 348,
-                                        javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addContainerGap()));
+          javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+          jPanel1.setLayout(jPanel1Layout);
+          jPanel1Layout.setHorizontalGroup(
+               jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+               .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                         .addGroup(jPanel1Layout.createSequentialGroup()
+                              .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                   .addGroup(jPanel1Layout.createSequentialGroup()
+                                        .addContainerGap()
+                                        .addComponent(jLabel1))
+                                   .addGroup(jPanel1Layout.createSequentialGroup()
+                                        .addGap(91, 91, 91)
+                                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                             .addComponent(cmbTabla, javax.swing.GroupLayout.PREFERRED_SIZE, 121, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                             .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                                  .addComponent(btnEliminar, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                  .addComponent(btnInsertar, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                  .addComponent(btnModificar, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))))
+                              .addGap(0, 480, Short.MAX_VALUE))
+                         .addGroup(jPanel1Layout.createSequentialGroup()
+                              .addContainerGap()
+                              .addComponent(jScrollPane1)))
+                    .addContainerGap())
+          );
+          jPanel1Layout.setVerticalGroup(
+               jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+               .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addContainerGap()
+                    .addComponent(jLabel1)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addComponent(cmbTabla, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(btnInsertar)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(btnModificar)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(btnEliminar)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 348, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap())
+          );
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGap(0, 718, Short.MAX_VALUE)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addGroup(layout.createSequentialGroup()
-                                        .addGap(0, 0, Short.MAX_VALUE)
-                                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE,
-                                                javax.swing.GroupLayout.DEFAULT_SIZE,
-                                                javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(0, 0, Short.MAX_VALUE))));
-        layout.setVerticalGroup(
-                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGap(0, 515, Short.MAX_VALUE)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addGroup(layout.createSequentialGroup()
-                                        .addGap(0, 0, Short.MAX_VALUE)
-                                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE,
-                                                javax.swing.GroupLayout.DEFAULT_SIZE,
-                                                javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(0, 0, Short.MAX_VALUE))));
+          javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+          getContentPane().setLayout(layout);
+          layout.setHorizontalGroup(
+               layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+               .addGap(0, 718, Short.MAX_VALUE)
+               .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                         .addGap(0, 0, Short.MAX_VALUE)
+                         .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                         .addGap(0, 0, Short.MAX_VALUE)))
+          );
+          layout.setVerticalGroup(
+               layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+               .addGap(0, 515, Short.MAX_VALUE)
+               .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                         .addGap(0, 0, Short.MAX_VALUE)
+                         .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                         .addGap(0, 0, Short.MAX_VALUE)))
+          );
 
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
+          pack();
+     }// </editor-fold>//GEN-END:initComponents
 
     private void btnInsertarActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_btnInsertarActionPerformed
         // TODO add your handling code here:
@@ -536,14 +517,14 @@ public class MenuIndex extends javax.swing.JFrame {
         }
     }// GEN-LAST:event_btnEliminarActionPerformed
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnEliminar;
-    private javax.swing.JButton btnInsertar;
-    private javax.swing.JButton btnModificar;
-    private javax.swing.JComboBox<String> cmbTabla;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable tblDatos;
-    // End of variables declaration//GEN-END:variables
+     // Variables declaration - do not modify//GEN-BEGIN:variables
+     private javax.swing.JButton btnEliminar;
+     private javax.swing.JButton btnInsertar;
+     private javax.swing.JButton btnModificar;
+     private javax.swing.JComboBox<String> cmbTabla;
+     private javax.swing.JLabel jLabel1;
+     private javax.swing.JPanel jPanel1;
+     private javax.swing.JScrollPane jScrollPane1;
+     private javax.swing.JTable tblDatos;
+     // End of variables declaration//GEN-END:variables
 }

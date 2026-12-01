@@ -1,35 +1,11 @@
-/*  
- ======================================================================================
- 02_extras.sql  -  Funciones, vista, procedimientos y triggers (MySQL 8)
- Correr DESPUES de 01_crud_escuela.sql. Se puede volver a correr (DROP ... IF EXISTS).
- Usa DELIMITER: en MySQL Workbench funciona tal cual (ejecutar todo con el rayo).
- --------------------------------------------------------------------------------------
- Contenido
-   Funciones      : fn_estado, fn_promedio_alumno
-   Vistas         : vw_inscripciones_detalle, vw_cupo_materias
-   Procedimientos : sp_inscribir_alumno (con TRANSACCION), sp_reporte_alumnos
-   Triggers       : 1. trg_insc_bi_validar, 
-					2. trg_insc_ai_alta,
-                    3. trg_insc_au_calificacion, 
-                    4. trg_insc_ad_baja.
- Requisito: el trigger trg_insc_ai_alta (y el de baja) modifican
- atributos de DOS tablas distintas (|materia| |alumno|) y ademas escriben en bitacora.
- ======================================================================================
-*/
 USE crud_escuela;
 SET NAMES utf8mb4;
 
-/*
-   =======================     FUNCIONES     =============================
-*/
-/*
-   Ponemos el delimitador en $$ debido a que es que utilizaremos para funciones, 
-   procedimientos, etc. Lo devolvemos a ; hasta después de los triggers.
-*/
+--   =======================     FUNCIONES     =============================
+
 DELIMITER $$
 
 -- Texto del estado segun la calificacion (siendo 70 la minima aprobatoria)
-
 DROP FUNCTION IF EXISTS fn_estado;
 CREATE FUNCTION fn_estado(p_calificacion DECIMAL(4,1))
 RETURNS VARCHAR(20)
@@ -53,9 +29,9 @@ BEGIN
             WHERE id_alumno = p_id_alumno);
 END$$
 
-/*
-   =======================     PROCEDIMIENTOS     =============================
-*/
+
+--   =======================     PROCEDIMIENTOS     =============================
+
 -- Inscribe a un alumno validando todo. Usa una TRANSACCION: si el INSERT (o un
 -- trigger) falla, se hace ROLLBACK y el error original se vuelve a lanzar (RESIGNAL).
 
@@ -91,10 +67,7 @@ BEGIN
     COMMIT;
 END$$
 
-/*
- Reporte: una fila por alumno. Muestra el promedio que guardan los triggers
- (alumno.promedio) junto al calculado con la funcion, para comprobar que coinciden.
-*/
+-- Reporte: una fila por alumno. Muestra el promedio que guardan los triggers junto al calculado con la funcion, para comprobar que coinciden.
 
 DROP PROCEDURE IF EXISTS sp_reporte_alumnos$$
 
@@ -243,18 +216,13 @@ SELECT id_materia,
        cupo - inscritos AS disponibles
 FROM materia;
 
-/*
- Inscripciones de ejemplo. Se insertan DESPUES de crear los triggers para que
- alumno.promedio, alumno.materias_inscritas y materia.inscritos queden calculados.
- Luego se limpia la bitacora para empezar sin movimientos.
-*/
+-- Inscripciones de ejemplo. 
 
 DELIMITER $$
 DROP PROCEDURE IF EXISTS sp_cargar_ejemplo$$
 
 CREATE PROCEDURE sp_cargar_ejemplo()
 BEGIN
-    -- Solo si todavia no hay inscripciones (asi, volver a correr este script no borra la bitacora)
     IF (SELECT COUNT(*) FROM inscripcion) = 0 THEN
         INSERT INTO inscripcion (id_alumno, id_materia, calificacion)
         VALUES (1, 1, 90), (1, 2, 85), (2, 1, 70);
@@ -267,9 +235,8 @@ DELIMITER ;
 CALL sp_cargar_ejemplo();
 DROP PROCEDURE sp_cargar_ejemplo;
 
-/*
-==================================== PRUEBAS (quita los "-- ", y depués ejecuta de una en una) ===========================================
-*/
+-- ==================================== PRUEBAS ===========================================
+
 -- SELECT * FROM alumno;                      	 									  -- materias_inscritas y promedio los puso el trigger
 -- SELECT * FROM materia;                      										  -- inscritos lo puso el trigger
 -- SELECT * FROM vw_inscripciones_detalle;
