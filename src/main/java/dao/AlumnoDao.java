@@ -15,7 +15,7 @@ import model.Alumno;
  * @author David MD
  */
 public class AlumnoDao implements CrudDao<Alumno> {
-     // Codigo de error de MySQL 1451: no se puede borrar la llave foranea
+     // MySQL 1451: no se puede borrar la llave foranea
      private static final int FK_VIOLATION = 1451;
      
      @Override
