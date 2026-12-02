@@ -1,4 +1,4 @@
--- 01_crud_escuela.sql  -  Esquema base, CHECK y datos de ejemplo
+-- 01_crud_escuela.sql  -  Esquema, CHECK y datos de ejemplo
 
 DROP DATABASE IF EXISTS crud_escuela;
 CREATE DATABASE crud_escuela CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;

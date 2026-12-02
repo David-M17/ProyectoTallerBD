@@ -97,13 +97,13 @@ CREATE TRIGGER trg_insc_bi_validar
 BEFORE INSERT ON inscripcion
 FOR EACH ROW
 BEGIN
-    DECLARE v_total     INT DEFAULT 0;
+    DECLARE v_total_insc     INT DEFAULT 0;
     DECLARE v_cupo      INT;
     DECLARE v_inscritos INT;
 
-    SELECT COUNT(*) INTO v_total
+    SELECT COUNT(*) INTO v_total_insc
     FROM inscripcion WHERE id_alumno = NEW.id_alumno;
-    IF v_total >= 5 THEN
+    IF v_total_insc >= 5 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Un alumno no puede estar inscrito en más de 5 materias.';
     END IF;
@@ -117,7 +117,7 @@ BEGIN
 END$$
 
 /*
- 2. AFTER INSERT: modifica DOS tablas (materia y alumno) y escribe en bitacora
+ 2. Modifica DOS tablas (materia y alumno) y escribe en bitacora
 	materia.inscritos + 1 ; alumno.materias_inscritas + 1 ; alumno.promedio recalculado
 */
 
@@ -144,7 +144,7 @@ BEGIN
 END$$
 
 /*
- 3. AFTER UPDATE: si cambia la calificacion, recalcula el promedio del alumno
+ 3. Si cambia la calificacion, recalcula el promedio del alumno
     y guarda en bitacora el valor anterior y el nuevo con su estado
 */
 
@@ -169,7 +169,7 @@ BEGIN
     END IF;
 END$$
 /*
- 4. AFTER DELETE: libera el cupo de la materia, actualiza al alumno y registra la baja
+ 4. Libera el cupo de la materia, actualiza al alumno y registra la baja
 	materia.inscritos - 1 ; alumno.materias_inscritas - 1 ; alumno.promedio recalculado
 */
 DROP TRIGGER IF EXISTS trg_insc_ad_baja$$
@@ -235,7 +235,7 @@ DELIMITER ;
 CALL sp_cargar_ejemplo();
 DROP PROCEDURE sp_cargar_ejemplo;
 
--- ==================================== PRUEBAS ===========================================
+-- PRUEBAS
 
 -- SELECT * FROM alumno;                      	 									  -- materias_inscritas y promedio los puso el trigger
 -- SELECT * FROM materia;                      										  -- inscritos lo puso el trigger
@@ -249,12 +249,3 @@ DROP PROCEDURE sp_cargar_ejemplo;
 -- UPDATE inscripcion SET calificacion = 101 WHERE id_alumno = 2 AND id_materia = 2;  -- error CHECK
 -- DELETE FROM inscripcion WHERE id_alumno = 2 AND id_materia = 2;                    -- trigger 4
 -- SELECT * FROM bitacora ORDER BY id_bitacora DESC;
-
--- Transaccion con ROLLBACK:
-/*
- START TRANSACTION;
-     DELETE FROM inscripcion WHERE id_alumno = 1;
-     SELECT COUNT(*) FROM inscripcion;       										  -- 1
- ROLLBACK;
- SELECT COUNT(*) FROM inscripcion;           										  -- vuelve a ser 3
-*/
