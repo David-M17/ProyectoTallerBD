@@ -233,7 +233,7 @@ END$$
 DELIMITER ;
 
 CALL sp_cargar_ejemplo();
-DROP PROCEDURE sp_cargar_ejemplo;
+-- DROP PROCEDURE sp_cargar_ejemplo;
 
 -- PRUEBAS
 
